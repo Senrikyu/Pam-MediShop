@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../data/mock_data.dart';
 import '../widgets/product_card.dart';
@@ -14,7 +15,8 @@ class CatalogScreen extends StatelessWidget {
         title: const Text('Каталог'),
         actions: [
           IconButton(
-            onPressed: () {},
+            // переход между разделами (вкладками) — go
+            onPressed: () => context.go('/cart'),
             icon: Badge(
               label: Text('${mockCart.length}'),
               child: const Icon(Icons.shopping_cart_outlined),
@@ -51,8 +53,14 @@ class CatalogScreen extends StatelessWidget {
               padding: const EdgeInsets.all(16),
               itemCount: mockProducts.length,
               separatorBuilder: (_, _) => const SizedBox(height: 8),
-              itemBuilder: (context, index) =>
-                  ProductCard(product: mockProducts[index]),
+              itemBuilder: (context, index) {
+                final product = mockProducts[index];
+                return ProductCard(
+                  product: product,
+                  // «зайду и вернусь» — push; id путешествует в адресе
+                  onTap: () => context.push('/catalog/${product.id}'),
+                );
+              },
             ),
           ),
         ],

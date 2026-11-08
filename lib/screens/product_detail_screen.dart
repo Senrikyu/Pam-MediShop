@@ -4,16 +4,26 @@ import '../data/format.dart';
 import '../data/mock_data.dart';
 import '../widgets/info_row.dart';
 
-/// Карточка товара: описание, цена, наличие.
+/// Карточка товара. Получает только id из адреса /catalog/:id
+/// и сама находит свой товар (на L4 — через Repository, на L5 — с сервера).
 class ProductDetailScreen extends StatelessWidget {
-  final Product product;
+  final int id;
 
-  const ProductDetailScreen({super.key, required this.product});
+  const ProductDetailScreen({super.key, required this.id});
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+
+    final found = mockProducts.where((p) => p.id == id).toList();
+    if (found.isEmpty) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Карточка товара')),
+        body: const Center(child: Text('Товар не найден')),
+      );
+    }
+    final product = found.first;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Карточка товара')),
@@ -76,7 +86,16 @@ class ProductDetailScreen extends StatelessWidget {
           const SizedBox(height: 16),
           FilledButton.icon(
             // Нет в наличии → кнопка недоступна (onPressed: null).
-            onPressed: product.inStock ? () {} : null,
+            onPressed: product.inStock
+                ? () {
+                    // Только объявляем — SnackBar. Корзина с памятью — L4.
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Добавлено в корзину: ${product.name}'),
+                      ),
+                    );
+                  }
+                : null,
             icon: const Icon(Icons.add_shopping_cart),
             label: const Text('Добавить в корзину'),
           ),

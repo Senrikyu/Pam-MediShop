@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../data/format.dart';
 import '../data/mock_data.dart';
@@ -104,7 +105,7 @@ class CartScreen extends StatelessWidget {
                       ),
                     ),
                     FilledButton(
-                      onPressed: () {},
+                      onPressed: () => context.push('/cart/checkout'),
                       child: const Text('Оформить заказ'),
                     ),
                   ],
