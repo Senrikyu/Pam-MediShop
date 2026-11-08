@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'screens/menu_screen.dart';
+
 void main() => runApp(const MediShopApp());
 
 class MediShopApp extends StatelessWidget {
@@ -19,7 +21,7 @@ class MediShopApp extends StatelessWidget {
           titleLarge: TextStyle(fontWeight: FontWeight.w600),
         ),
       ),
-      home: Scaffold(appBar: AppBar(title: const Text('MediShop'))),
+      home: const MenuScreen(),
     );
   }
 }
