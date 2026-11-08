@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'screens/menu_screen.dart';
+import 'router.dart';
 
 void main() => runApp(const MediShopApp());
 
@@ -9,7 +9,8 @@ class MediShopApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    // MaterialApp.router: навигацию принимает router, параметра home нет.
+    return MaterialApp.router(
       title: 'MediShop',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
@@ -21,7 +22,7 @@ class MediShopApp extends StatelessWidget {
           titleLarge: TextStyle(fontWeight: FontWeight.w600),
         ),
       ),
-      home: const MenuScreen(),
+      routerConfig: router,
     );
   }
 }
