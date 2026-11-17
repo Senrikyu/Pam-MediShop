@@ -37,6 +37,34 @@ public class Db {
 				  content    TEXT    NOT NULL DEFAULT '',
 				  created_at TEXT    NOT NULL
 				)""");
+		// MediShop: каталог товаров аптеки — общий для всех (без user_id).
+		// name_lc — название в нижнем регистре для поиска: LIKE в SQLite
+		// регистронезависим только для латиницы, а товары у нас на кириллице.
+		jdbc.execute("""
+				CREATE TABLE IF NOT EXISTS products (
+				  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+				  name        TEXT    NOT NULL,
+				  name_lc     TEXT    NOT NULL,
+				  description TEXT    NOT NULL DEFAULT '',
+				  price       REAL    NOT NULL,
+				  category    TEXT    NOT NULL DEFAULT '',
+				  in_stock    INTEGER NOT NULL DEFAULT 1,
+				  created_at  TEXT    NOT NULL
+				)""");
+		// MediShop: заказы — принадлежат пользователю (user_id), как notes.
+		jdbc.execute("""
+				CREATE TABLE IF NOT EXISTS orders (
+				  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+				  user_id       INTEGER NOT NULL REFERENCES users (id),
+				  date          TEXT    NOT NULL,
+				  pharmacy      TEXT    NOT NULL,
+				  status        TEXT    NOT NULL DEFAULT 'Принят',
+				  items_summary TEXT    NOT NULL DEFAULT '',
+				  total         REAL    NOT NULL DEFAULT 0,
+				  phone         TEXT    NOT NULL,
+				  comment       TEXT    NOT NULL DEFAULT '',
+				  created_at    TEXT    NOT NULL
+				)""");
 		jdbc.execute("""
 				CREATE TABLE IF NOT EXISTS files (
 				  id         INTEGER PRIMARY KEY AUTOINCREMENT,

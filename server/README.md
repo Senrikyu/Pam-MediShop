@@ -14,6 +14,21 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 Первый запуск скачивает Gradle и зависимости — несколько минут.
 Проверка: `curl localhost:8080/health` → `{"status":"ok"}`.
 
+## Что добавлено для темы MediShop
+
+| Маршрут | Что делает |
+|---|---|
+| `GET /products?page=&limit=&search=` | каталог: страницы по 20, поиск по названию и категории (без учёта регистра, кириллица тоже) |
+| `GET /products/{id}` | один товар, 404 если нет |
+| `POST /products` / `PUT /products/{id}` / `DELETE /products/{id}` | CRUD товара (name обязателен, price ≥ 0, иначе 400) |
+| `GET /orders?page=&limit=&search=` | **мои** заказы (из token-а), новые сверху |
+| `POST /orders` `{pharmacy, phone, itemsSummary, total, comment}` | новый заказ → 201; дату и статус «Принят» ставит сервер |
+| `GET/PUT/DELETE /orders/{id}` | только свой заказ; чужой отвечает 404 |
+
+- Товары общие для всех (таблица `products` без `user_id`), заказы — у каждого свои (`orders.user_id`).
+- При первом запуске каталог наполняется 26 товарами — больше одной страницы, чтобы была видна пагинация.
+- Поменял колонки — удали `app.db` (`CREATE TABLE IF NOT EXISTS` старую таблицу не меняет).
+
 ---
 
 # Java + Spring Boot — portul Java
