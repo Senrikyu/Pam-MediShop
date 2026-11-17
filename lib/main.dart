@@ -1,33 +1,42 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import 'data/mock_order_repository.dart';
-import 'data/mock_product_repository.dart';
+import 'data/api_config.dart';
+import 'data/auth_api.dart';
+import 'data/http_order_repository.dart';
+import 'data/http_product_repository.dart';
+import 'data/token_store.dart';
 import 'models/cart_model.dart';
 import 'models/catalog_model.dart';
 import 'models/orders_model.dart';
 import 'router.dart';
 
-// main.dart — корень композиции: ЗДЕСЬ (и только здесь) выбирается источник
-// данных. На L5 вместо mock-ов сюда встанут http-варианты — и всё.
-void main() {
-  final products = MockProductRepository();
-  final orders = MockOrderRepository();
+// main.dart — корень композиции: ЗДЕСЬ (и только здесь) меняется источник.
+// L4: Mock*Repository → L5: Http*Repository. Экраны и модели не тронуты.
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized(); // prefs до runApp (C9)
+  final tokens = TokenStore();
+  final loggedIn = await tokens.read() != null; // запуск решает по token-у
+
+  router = createRouter(initialLocation: loggedIn ? '/catalog' : '/login');
+
+  // 401 → login, в одном месте: repository не знает о router-е
+  void toLogin() => router.go('/login');
+  final products =
+      HttpProductRepository(apiBase, tokens, onUnauthorized: toLogin);
+  final orders = HttpOrderRepository(apiBase, tokens, onUnauthorized: toLogin);
 
   runApp(
     MultiProvider(
       providers: [
-        // леса демонстрации аварии (переключатель в профиле) — исчезнут на L5
-        Provider<MockProductRepository>.value(value: products),
-        Provider<MockOrderRepository>.value(value: orders),
-        // модели — фабрикой: Provider создаёт лениво и сам вызывает dispose
+        Provider<AuthApi>(create: (_) => AuthApi(apiBase, tokens)),
         ChangeNotifierProvider(
-          create: (_) => CatalogModel(products)..load(), // DI + первая загрузка
+          create: (_) => CatalogModel(products)..load(), // DI — как на L4
         ),
         ChangeNotifierProvider(
           create: (_) => OrdersModel(orders)..load(),
         ),
-        ChangeNotifierProvider(create: (_) => CartModel()),
+        ChangeNotifierProvider(create: (_) => CartModel()), // нетронута
       ],
       child: const MediShopApp(), // MaterialApp.router — нетронут с L3
     ),
