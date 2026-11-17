@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
+import '../data/constants.dart';
 import '../data/format.dart';
-import '../data/mock_data.dart';
+import '../data/order.dart';
+import '../models/cart_model.dart';
+import '../models/orders_model.dart';
 import '../widgets/info_row.dart';
 
-/// Оформление заказа. С L3 форма валидируется (аптека, телефон);
-/// данные пока никуда не сохраняются — состояние придёт на L4.
+/// Оформление заказа. Валидация L3 нетронута; с L4 валидный submit
+/// ПИШЕТ заказ в модель через хранилище, а не только показывает SnackBar.
 class CheckoutScreen extends StatefulWidget {
   const CheckoutScreen({super.key});
 
@@ -20,6 +24,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   final _phoneCtrl = TextEditingController();
   final _commentCtrl = TextEditingController();
   String? _pharmacy;
+  bool _busy = false; // эфемерное: гасит кнопку на время «запроса»
 
   @override
   void dispose() {
@@ -28,20 +33,48 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     super.dispose();
   }
 
-  void _submit() {
-    if (!_formKey.currentState!.validate()) return; // невалидно — ошибки на экране
-    ScaffoldMessenger.of(context).showSnackBar(
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return; // валидация L3, нетронута
+    final cart = context.read<CartModel>(); // read: действие, а не слежка
+    if (cart.isEmpty) return;
+
+    final draft = Order(
+      id: 0, // временный id — настоящий даст хранилище (на L5: сервер)
+      date: formatDate(DateTime.now()),
+      pharmacy: _pharmacy!,
+      status: 'Принят',
+      itemsSummary: cart.summary,
+      total: cart.total,
+      phone: '+373 ${_phoneCtrl.text}',
+      comment: _commentCtrl.text.trim(),
+    );
+
+    setState(() => _busy = true);
+    final error = await context.read<OrdersModel>().add(draft);
+    if (!mounted) return; // экран мог закрыться, пока «запрос» летел
+    setState(() => _busy = false);
+
+    final messenger = ScaffoldMessenger.of(context);
+    if (error != null) {
+      // данные остаются в полях — можно повторить
+      messenger.showSnackBar(SnackBar(content: Text(error)));
+      return;
+    }
+    cart.clear(); // заказ оформлен — корзина пустеет (значок тоже)
+    messenger.showSnackBar(
       SnackBar(content: Text('Заказ оформлен. Самовывоз: $_pharmacy')),
     );
-    // go: переход в другой раздел (вкладку «Заказы»)
-    context.go('/orders');
+    // список заказов УЖЕ вырос: notifyListeners известил его.
+    // pop — форма уходит из стека корзины, go — прыжок во вкладку «Заказы».
+    GoRouter.of(context)
+      ..pop()
+      ..go('/orders');
   }
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final total = mockCart.fold<double>(0, (sum, item) => sum + item.total);
-    final count = mockCart.fold<int>(0, (sum, item) => sum + item.qty);
+    final cart = context.watch<CartModel>(); // сводка всегда актуальна
 
     return Scaffold(
       appBar: AppBar(title: const Text('Оформление заказа')),
@@ -115,21 +148,28 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   children: [
                     Text('Ваш заказ', style: textTheme.titleMedium),
                     const SizedBox(height: 8),
-                    InfoRow(label: 'Товаров', value: '$count шт.'),
+                    InfoRow(label: 'Товаров', value: '${cart.count} шт.'),
                     const InfoRow(
                       label: 'Оплата',
                       value: 'В аптеке при получении',
                     ),
                     const Divider(height: 24),
-                    InfoRow(label: 'Итого', value: formatPrice(total)),
+                    InfoRow(label: 'Итого', value: formatPrice(cart.total)),
                   ],
                 ),
               ),
             ),
             const SizedBox(height: 16),
             FilledButton(
-              onPressed: _submit,
-              child: const Text('Подтвердить заказ'),
+              // пустая корзина или запрос в полёте — кнопка недоступна
+              onPressed: _busy || cart.isEmpty ? null : _submit,
+              child: _busy
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text('Подтвердить заказ'),
             ),
           ],
         ),
