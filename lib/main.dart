@@ -47,6 +47,29 @@ class MediShopApp extends StatelessWidget {
         // Медицинский синий: вся палитра выводится из одного seed-цвета.
         colorScheme: ColorScheme.fromSeed(
           seedColor: const Color(0xFF1565C0),
+          secondary: const Color(0xFF00ACC1), // бирюзовый акцент
+        ),
+        // светло-голубой фон: белые карточки на нём «светятся»
+        scaffoldBackgroundColor: const Color(0xFFF3F7FC),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFFF3F7FC),
+          titleTextStyle: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF0D47A1),
+          ),
+        ),
+        cardTheme: CardThemeData(
+          color: Colors.white,
+          surfaceTintColor: Colors.transparent,
+          elevation: 1,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+        navigationBarTheme: const NavigationBarThemeData(
+          backgroundColor: Colors.white,
+          indicatorColor: Color(0xFFB3E5FC),
         ),
         textTheme: const TextTheme(
           titleLarge: TextStyle(fontWeight: FontWeight.w600),

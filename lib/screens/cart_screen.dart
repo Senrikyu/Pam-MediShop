@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../data/format.dart';
 import '../models/cart_model.dart';
+import '../widgets/category_style.dart';
 
 /// Корзина: читает CartModel (watch), меняет её через read в callback-ах.
 /// Корзина локальна (без хранилища), поэтому состояний «грузится/ошибка» нет.
@@ -71,18 +72,8 @@ class CartScreen extends StatelessWidget {
                       padding: const EdgeInsets.all(12),
                       child: Row(
                         children: [
-                          Container(
-                            width: 48,
-                            height: 48,
-                            decoration: BoxDecoration(
-                              color: scheme.primaryContainer,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Icon(
-                              Icons.medication_outlined,
-                              color: scheme.onPrimaryContainer,
-                            ),
-                          ),
+                          CategoryIcon(
+                              category: item.product.category, size: 48),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/format.dart';
 import '../data/product.dart';
+import 'category_style.dart';
 
 /// Карточка товара в списках. Параметризована товаром и (с L3) onTap.
 class ProductCard extends StatelessWidget {
@@ -23,18 +24,7 @@ class ProductCard extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           child: Row(
             children: [
-              Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: scheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  Icons.medication_outlined,
-                  color: scheme.onPrimaryContainer,
-                ),
-              ),
+              CategoryIcon(category: product.category),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -50,7 +40,8 @@ class ProductCard extends StatelessWidget {
                     Text(
                       product.category,
                       style: textTheme.bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
+                        color: CategoryStyle.of(product.category).color,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -64,10 +55,19 @@ class ProductCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
-                formatPrice(product.price),
-                style: textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: scheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  formatPrice(product.price),
+                  style: textTheme.labelLarge?.copyWith(
+                    color: scheme.onPrimaryContainer,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ],

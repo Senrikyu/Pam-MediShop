@@ -35,13 +35,26 @@ class _LoginScreenState extends State<LoginScreen> {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      body: SafeArea(
+      body: Container(
+        // цветной фон входа: градиент из фирменного синего в бирюзовый
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF1565C0), Color(0xFF00ACC1)],
+          ),
+        ),
+        child: SafeArea(
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 400),
-              child: Form(
+              child: Card(
+                elevation: 8,
+                child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Form(
                 key: _formKey,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -125,9 +138,12 @@ class _LoginScreenState extends State<LoginScreen> {
                   ],
                 ),
               ),
+              ),
+              ),
             ),
           ),
         ),
+      ),
       ),
     );
   }

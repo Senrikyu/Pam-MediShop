@@ -6,6 +6,7 @@ import '../data/constants.dart';
 import '../data/product.dart';
 import '../models/cart_model.dart';
 import '../models/catalog_model.dart';
+import '../widgets/category_style.dart';
 import '../widgets/error_view.dart';
 import '../widgets/product_card.dart';
 
@@ -93,6 +94,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
               onChanged: (value) => setState(() => _query = value),
             ),
           ),
+          const _PromoBanner(),
           SizedBox(
             height: 48,
             child: ListView.separated(
@@ -100,14 +102,69 @@ class _CatalogScreenState extends State<CatalogScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               itemCount: categories.length,
               separatorBuilder: (_, _) => const SizedBox(width: 8),
-              itemBuilder: (context, index) => ChoiceChip(
-                label: Text(categories[index]),
-                selected: index == _category,
-                onSelected: (_) => setState(() => _category = index),
-              ),
+              itemBuilder: (context, index) {
+                final color = CategoryStyle.of(categories[index]).color;
+                final selected = index == _category;
+                return ChoiceChip(
+                  label: Text(categories[index]),
+                  selected: selected,
+                  selectedColor: color,
+                  checkmarkColor: Colors.white,
+                  labelStyle: TextStyle(
+                    color: selected ? Colors.white : color,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  side: BorderSide(color: color.withValues(alpha: 0.5)),
+                  onSelected: (_) => setState(() => _category = index),
+                );
+              },
             ),
           ),
           Expanded(child: list),
+        ],
+      ),
+    );
+  }
+}
+
+/// Цветной баннер над каталогом — чисто оформление.
+class _PromoBanner extends StatelessWidget {
+  const _PromoBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF1565C0), Color(0xFF00ACC1)],
+        ),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.local_shipping_outlined, color: Colors.white, size: 32),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Самовывоз за 30 минут',
+                  style: textTheme.titleMedium?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  'Закажите онлайн — заберите в ближайшей аптеке',
+                  style: textTheme.bodySmall?.copyWith(color: Colors.white70),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

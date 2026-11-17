@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../data/format.dart';
 import '../models/cart_model.dart';
 import '../models/catalog_model.dart';
+import '../widgets/category_style.dart';
 import '../widgets/info_row.dart';
 
 /// Карточка товара. Получает только id из адреса /catalog/:id
@@ -37,18 +38,21 @@ class ProductDetailScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Container(
-            height: 180,
-            decoration: BoxDecoration(
-              color: scheme.primaryContainer,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Icon(
-              Icons.medication_outlined,
-              size: 88,
-              color: scheme.onPrimaryContainer,
-            ),
-          ),
+          Builder(builder: (context) {
+            final style = CategoryStyle.of(product.category);
+            return Container(
+              height: 180,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [style.color.withValues(alpha: 0.7), style.color],
+                ),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Icon(style.icon, size: 96, color: Colors.white),
+            );
+          }),
           const SizedBox(height: 16),
           Text(product.name, style: textTheme.titleLarge),
           const SizedBox(height: 8),
