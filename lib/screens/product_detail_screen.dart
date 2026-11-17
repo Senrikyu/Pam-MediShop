@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../data/format.dart';
-import '../data/mock_data.dart';
+import '../models/cart_model.dart';
+import '../models/catalog_model.dart';
 import '../widgets/info_row.dart';
 
 /// Карточка товара. Получает только id из адреса /catalog/:id
-/// и сама находит свой товар (на L4 — через Repository, на L5 — с сервера).
+/// и сама находит свой товар — через модель каталога (источник ей не важен).
 class ProductDetailScreen extends StatelessWidget {
   final int id;
 
@@ -16,14 +18,19 @@ class ProductDetailScreen extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    final found = mockProducts.where((p) => p.id == id).toList();
-    if (found.isEmpty) {
+    final model = context.watch<CatalogModel>();
+    final product = model.byId(id);
+    if (product == null) {
+      // у null два смысла: список ещё грузится — или такого id нет
       return Scaffold(
         appBar: AppBar(title: const Text('Карточка товара')),
-        body: const Center(child: Text('Товар не найден')),
+        body: Center(
+          child: model.isLoading
+              ? const CircularProgressIndicator()
+              : const Text('Товар не существует'),
+        ),
       );
     }
-    final product = found.first;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Карточка товара')),
@@ -88,7 +95,8 @@ class ProductDetailScreen extends StatelessWidget {
             // Нет в наличии → кнопка недоступна (onPressed: null).
             onPressed: product.inStock
                 ? () {
-                    // Только объявляем — SnackBar. Корзина с памятью — L4.
+                    // read в callback-е: действуем, а не следим
+                    context.read<CartModel>().add(product);
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text('Добавлено в корзину: ${product.name}'),
