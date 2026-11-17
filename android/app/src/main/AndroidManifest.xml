@@ -1,5 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- L5: сеть нужна и в release-сборке (в debug разрешение добавляется само) -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
+        android:usesCleartextTraffic="true"
         android:label="medi_shop"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
