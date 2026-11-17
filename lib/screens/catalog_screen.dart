@@ -11,8 +11,9 @@ import '../widgets/error_view.dart';
 import '../widgets/product_card.dart';
 
 /// Каталог: три состояния (грузится / данные / ошибка с retry).
-/// Выбранная категория и текст поиска — ЭФЕМЕРНОЕ состояние этого экрана
-/// (setState), их больше никто не читает.
+/// L5: поиск идёт НА СЕРВЕРЕ (onSubmitted → load(search:)), список
+/// подгружается ломтями — последний элемент просит loadMore().
+/// Выбранная категория — эфемерное состояние экрана (фильтр загруженного).
 class CatalogScreen extends StatefulWidget {
   const CatalogScreen({super.key});
 
@@ -22,16 +23,10 @@ class CatalogScreen extends StatefulWidget {
 
 class _CatalogScreenState extends State<CatalogScreen> {
   int _category = 0; // 0 — «Все»
-  String _query = '';
 
-  List<Product> _filter(List<Product> all) {
-    final q = _query.trim().toLowerCase();
-    return all.where((p) {
-      final byCategory = _category == 0 || p.category == categories[_category];
-      final byQuery = q.isEmpty || p.name.toLowerCase().contains(q);
-      return byCategory && byQuery;
-    }).toList();
-  }
+  List<Product> _filter(List<Product> all) => _category == 0
+      ? all
+      : all.where((p) => p.category == categories[_category]).toList();
 
   @override
   Widget build(BuildContext context) {
@@ -51,9 +46,17 @@ class _CatalogScreenState extends State<CatalogScreen> {
           ? const Center(child: Text('Ничего не найдено'))
           : ListView.separated(
               padding: const EdgeInsets.all(16),
-              itemCount: products.length,
+              // + 1 элемент-хвост со spinner-ом, пока на сервере есть ещё
+              itemCount: products.length + (model.hasMore ? 1 : 0),
               separatorBuilder: (_, _) => const SizedBox(height: 8),
               itemBuilder: (context, index) {
+                if (index == products.length) {
+                  context.read<CatalogModel>().loadMore(); // read: действие
+                  return const Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Center(child: CircularProgressIndicator()),
+                  );
+                }
                 final product = products[index];
                 return ProductCard(
                   key: ValueKey(product.id), // идентичность из данных
@@ -91,7 +94,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
             child: SearchBar(
               hintText: 'Поиск лекарств и товаров',
               leading: const Icon(Icons.search),
-              onChanged: (value) => setState(() => _query = value),
+              // поиск на сервере: по Enter, а не на каждую букву
+              onSubmitted: (q) =>
+                  context.read<CatalogModel>().load(search: q.trim()),
             ),
           ),
           const _PromoBanner(),
