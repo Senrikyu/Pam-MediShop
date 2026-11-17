@@ -79,7 +79,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       validator: (value) {
                         final email = value?.trim() ?? '';
                         if (email.isEmpty) return 'Введите e-mail';
-                        if (!email.contains('@')) return 'Введите корректный e-mail';
+                        // имя@домен.зона: test@mail.md — да, test@ и test@mail — нет
+                        final emailRe = RegExp(r'^[\w.+-]+@[\w-]+(\.[\w-]+)*\.[a-zA-Z]{2,}$');
+                        if (!emailRe.hasMatch(email)) return 'Введите корректный e-mail, например test@mail.md';
                         return null;
                       },
                     ),
