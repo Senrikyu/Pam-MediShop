@@ -1,0 +1,24 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+/// Конверт ошибки сервера {"error":{"code":"...","message":"..."}} →
+/// русское сообщение для человека. Переводится ОДИН раз, здесь:
+/// английский message на экран не попадает.
+String apiMessage(http.Response res) {
+  try {
+    final body = jsonDecode(res.body) as Map<String, dynamic>;
+    final code = (body['error'] as Map<String, dynamic>)['code'] as String;
+    return switch (code) {
+      'VALIDATION_ERROR' => 'Отправленные данные недействительны',
+      'UNAUTHORIZED' => 'Неверный email или пароль',
+      'EMAIL_TAKEN' => 'Аккаунт с этим email уже существует',
+      'NOT_FOUND' => 'Запись не существует',
+      _ => 'Ошибка сервера (${res.statusCode})',
+    };
+  } on FormatException {
+    return 'Ошибка сервера (${res.statusCode})'; // тело — не JSON (HTML и т.п.)
+  } on TypeError {
+    return 'Ошибка сервера (${res.statusCode})'; // JSON, но не наш конверт
+  }
+}

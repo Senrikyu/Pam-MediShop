@@ -1,7 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
-/// Вход. С L3 форма валидируется локально; реальная проверка — на L5.
+import '../data/auth_api.dart';
+import '../data/result.dart';
+import '../models/catalog_model.dart';
+import '../models/orders_model.dart';
+
+/// Вход и регистрация. Валидаторы L3 нетронуты; с L5 валидный submit
+/// идёт на backend (AuthApi), token сохраняется в shared_preferences.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -13,20 +20,42 @@ class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailCtrl = TextEditingController();
   final _passCtrl = TextEditingController();
+  final _nameCtrl = TextEditingController(); // только для регистрации
   bool _obscure = true; // эфемерное состояние: «показать пароль»
+  bool _isRegister = false; // эфемерное: режим «регистрация»
+  bool _busy = false; // эфемерное: запрос в полёте — кнопка погашена
 
   @override
   void dispose() {
     // кто создаёт контроллер, тот его и освобождает
     _emailCtrl.dispose();
     _passCtrl.dispose();
+    _nameCtrl.dispose();
     super.dispose();
   }
 
-  void _submit() {
-    if (!_formKey.currentState!.validate()) return; // ошибки уже на экране
-    // go, а не push: login уходит из стека, «назад» не вернёт во вход
-    context.go('/catalog');
+  Future<void> _submit() async {
+    if (_busy) return; // двойной submit — классический сетевой bug
+    if (!_formKey.currentState!.validate()) return; // валидация L3, нетронута
+    final auth = context.read<AuthApi>();
+    setState(() => _busy = true);
+    final result = _isRegister
+        ? await auth.register(
+            _emailCtrl.text.trim(), _passCtrl.text, _nameCtrl.text.trim())
+        : await auth.login(_emailCtrl.text.trim(), _passCtrl.text);
+    if (!mounted) return; // экран может умереть, пока запрос летит
+    setState(() => _busy = false);
+    switch (result) {
+      case Ok():
+        // token сохранён — данные нового пользователя грузим заново
+        context.read<CatalogModel>().load();
+        context.read<OrdersModel>().load();
+        // go, а не push: login уходит из стека, «назад» не вернёт во вход
+        context.go('/catalog');
+      case Err(:final msg):
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(msg)));
+    }
   }
 
   @override
@@ -79,6 +108,23 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                     const SizedBox(height: 32),
+                    if (_isRegister) ...[
+                      TextFormField(
+                        controller: _nameCtrl,
+                        textInputAction: TextInputAction.next,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: const InputDecoration(
+                          labelText: 'Имя',
+                          prefixIcon: Icon(Icons.person_outline),
+                          border: OutlineInputBorder(),
+                        ),
+                        // backend требует name при регистрации (иначе 400)
+                        validator: (value) => (value ?? '').trim().isEmpty
+                            ? 'Введите имя'
+                            : null,
+                      ),
+                      const SizedBox(height: 16),
+                    ],
                     TextFormField(
                       controller: _emailCtrl,
                       keyboardType: TextInputType.emailAddress,
@@ -127,13 +173,23 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 24),
                     FilledButton(
-                      onPressed: _submit,
-                      child: const Text('Войти'),
+                      onPressed: _busy ? null : _submit,
+                      child: _busy
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : Text(_isRegister ? 'Зарегистрироваться' : 'Войти'),
                     ),
                     const SizedBox(height: 8),
                     TextButton(
-                      onPressed: () {},
-                      child: const Text('Нет аккаунта? Зарегистрируйтесь'),
+                      onPressed: _busy
+                          ? null
+                          : () => setState(() => _isRegister = !_isRegister),
+                      child: Text(_isRegister
+                          ? 'Уже есть аккаунт? Войти'
+                          : 'Нет аккаунта? Зарегистрируйтесь'),
                     ),
                   ],
                 ),

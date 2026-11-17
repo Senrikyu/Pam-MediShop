@@ -18,8 +18,13 @@ import 'widgets/app_shell.dart';
 ///   /cart/checkout         оформление заказа
 ///   /orders                история заказов
 ///   /profile               профиль
-final router = GoRouter(
-  initialLocation: '/login',
+///
+/// С L5 стартовый адрес решает token (вошёл → каталог, нет → вход), а token
+/// читается асинхронно — поэтому router создаёт main() через createRouter.
+late final GoRouter router;
+
+GoRouter createRouter({required String initialLocation}) => GoRouter(
+  initialLocation: initialLocation,
   routes: [
     GoRoute(
       path: '/login', // ВНЕ shell-а: у входа нет нижней панели
