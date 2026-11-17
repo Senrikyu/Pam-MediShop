@@ -1,11 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
+import '../data/mock_order_repository.dart';
+import '../data/mock_product_repository.dart';
 import '../widgets/info_row.dart';
 
 /// Профиль пользователя. Выход — через диалог подтверждения.
-class ProfileScreen extends StatelessWidget {
+/// С L4 здесь же переключатель аварии — единственное место UI, которому
+/// позволено знать о mock-е (леса демонстрации, умирают на L5).
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  bool _notifications = true; // эфемерное состояние — setState
+  bool _simulateError = false; // эфемерное: живёт только на этом экране
+
+  @override
+  void initState() {
+    super.initState();
+    // экран мог пересоздаться — берём текущее положение аварии из mock-а
+    _simulateError = context.read<MockProductRepository>().simulateError;
+  }
 
   Future<void> _logout(BuildContext context) async {
     // Просим решение — диалог с await и результатом (true / false / null).
@@ -80,10 +100,25 @@ class ProfileScreen extends StatelessWidget {
           const SizedBox(height: 8),
           Card(
             child: SwitchListTile(
-              value: true,
-              onChanged: (_) {},
+              value: _notifications,
+              onChanged: (value) => setState(() => _notifications = value),
               title: const Text('Уведомления о заказах'),
               subtitle: const Text('Сообщим, когда заказ будет готов'),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: SwitchListTile(
+              value: _simulateError,
+              secondary: const Icon(Icons.wifi_off),
+              title: const Text('Симулировать сбой сети'),
+              subtitle: const Text('Демонстрация экрана ошибки (L4)'),
+              onChanged: (value) {
+                setState(() => _simulateError = value);
+                // read в callback-е: включаем аварию в обоих хранилищах
+                context.read<MockProductRepository>().simulateError = value;
+                context.read<MockOrderRepository>().simulateError = value;
+              },
             ),
           ),
           const SizedBox(height: 16),
