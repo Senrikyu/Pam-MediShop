@@ -1,66 +1,9 @@
-// Зашитые в код данные L2. Реалистичны для аптеки: проблемы layout-а
-// (длинные названия, цены с копейками) видны сразу, а не на L5.
+// Seed-данные (бывшие «зашитые» данные L2). С L4 этот файл импортирует
+// ТОЛЬКО mock-репозитории — ни один экран, виджет или модель его не видит.
+// На L5 файл удаляется вместе с mock-ами (данные придут с сервера).
 
-class Product {
-  final int id;
-  final String name;
-  final String description;
-  final double price;
-  final String category;
-  final bool inStock;
-
-  const Product({
-    required this.id,
-    required this.name,
-    required this.description,
-    required this.price,
-    required this.category,
-    this.inStock = true,
-  });
-}
-
-class CartItem {
-  final Product product;
-  final int qty;
-
-  const CartItem(this.product, this.qty);
-
-  double get total => product.price * qty;
-}
-
-class Order {
-  final int id;
-  final String date;
-  final String pharmacy;
-  final String status;
-  final String itemsSummary;
-  final double total;
-
-  const Order({
-    required this.id,
-    required this.date,
-    required this.pharmacy,
-    required this.status,
-    required this.itemsSummary,
-    required this.total,
-  });
-}
-
-const categories = [
-  'Все',
-  'Обезболивающие',
-  'Простуда и грипп',
-  'Желудок',
-  'Витамины',
-  'Аллергия',
-  'Антисептики',
-];
-
-const pharmacies = [
-  'Аптека №1 — ул. Штефан чел Маре, 12',
-  'Аптека №2 — бул. Дачия, 45',
-  'Аптека №3 — ул. Албишоара, 8',
-];
+import 'order.dart';
+import 'product.dart';
 
 const mockProducts = [
   Product(
@@ -173,13 +116,6 @@ const mockProducts = [
     price: 8.90,
     category: 'Антисептики',
   ),
-];
-
-// Корзина: набор товаров из mockProducts (на L4 станет состоянием).
-final mockCart = [
-  CartItem(mockProducts[0], 2),
-  CartItem(mockProducts[3], 1),
-  CartItem(mockProducts[7], 1),
 ];
 
 const mockOrders = [

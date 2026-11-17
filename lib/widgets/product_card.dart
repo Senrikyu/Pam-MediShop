@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/format.dart';
-import '../data/mock_data.dart';
+import '../data/product.dart';
 
 /// Карточка товара в списках. Параметризована товаром и (с L3) onTap.
 class ProductCard extends StatelessWidget {
