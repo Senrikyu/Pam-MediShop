@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../data/auth_api.dart';
+import '../data/result.dart';
 import '../models/cart_model.dart';
 import '../widgets/info_row.dart';
 
@@ -18,6 +19,21 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   bool _notifications = true; // эфемерное состояние — setState
+  // L5: имя и e-mail — с сервера (GET /me), а не зашитые в код
+  late final Future<Result<({String name, String email})>> _me;
+
+  @override
+  void initState() {
+    super.initState();
+    _me = context.read<AuthApi>().me(); // read в initState — один запрос
+  }
+
+  static String _initials(String name) => name
+      .split(' ')
+      .where((w) => w.isNotEmpty)
+      .take(2)
+      .map((w) => w[0].toUpperCase())
+      .join();
 
   Future<void> _logout(BuildContext context) async {
     // Просим решение — диалог с await и результатом (true / false / null).
@@ -58,39 +74,53 @@ class _ProfileScreenState extends State<ProfileScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Center(
-            child: CircleAvatar(
-              radius: 44,
-              backgroundColor: scheme.primaryContainer,
-              child: Text(
-                'АР',
-                style: textTheme.headlineMedium?.copyWith(
-                  color: scheme.onPrimaryContainer,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'Анна Руссу',
-            textAlign: TextAlign.center,
-            style: textTheme.titleLarge,
-          ),
-          const SizedBox(height: 16),
-          const Card(
-            child: Padding(
-              padding: EdgeInsets.all(16),
-              child: Column(
+          FutureBuilder(
+            future: _me,
+            builder: (context, snapshot) {
+              final result = snapshot.data;
+              final (String name, String email) = switch (result) {
+                Ok(:final value) => (value.name, value.email),
+                Err(:final msg) => ('—', msg),
+                null => ('…', 'загружается'),
+              };
+              return Column(
                 children: [
-                  InfoRow(label: 'E-mail', value: 'ana.rusu@mail.md'),
-                  InfoRow(label: 'Телефон', value: '+373 69 123 456'),
-                  InfoRow(
-                    label: 'Любимая аптека',
-                    value: 'Аптека №1 — ул. Штефан чел Маре, 12',
+                  Center(
+                    child: CircleAvatar(
+                      radius: 44,
+                      backgroundColor: scheme.primaryContainer,
+                      child: Text(
+                        result is Ok ? _initials(name) : '?',
+                        style: textTheme.headlineMedium?.copyWith(
+                          color: scheme.onPrimaryContainer,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    name,
+                    textAlign: TextAlign.center,
+                    style: textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 16),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        children: [
+                          InfoRow(label: 'E-mail', value: email),
+                          const InfoRow(
+                            label: 'Оплата',
+                            value: 'В аптеке при получении',
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ],
-              ),
-            ),
+              );
+            },
           ),
           const SizedBox(height: 8),
           Card(

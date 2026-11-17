@@ -25,6 +25,29 @@ class AuthApi {
 
   Future<void> logout() => tokens.clear();
 
+  /// GET /me — кто вошёл (для профиля). Bearer-token из TokenStore.
+  Future<Result<({String name, String email})>> me() async {
+    try {
+      final res = await http.get(
+        Uri.parse('$baseUrl/me'),
+        headers: {'Authorization': 'Bearer ${await tokens.read() ?? ''}'},
+      ).timeout(_timeout);
+      if (res.statusCode != 200) return Err(apiMessage(res));
+      final data = jsonDecode(res.body) as Map<String, dynamic>;
+      return Ok((name: data['name'] as String, email: data['email'] as String));
+    } on SocketException {
+      return const Err('Нет сети — повторите попытку');
+    } on http.ClientException {
+      return const Err('Нет сети — повторите попытку');
+    } on TimeoutException {
+      return const Err('Сервер не отвечает');
+    } on FormatException {
+      return const Err('Ответ не тот, что обещан');
+    } on TypeError {
+      return const Err('Ответ не тот, что обещан');
+    }
+  }
+
   Future<Result<void>> _post(String path, Map<String, Object?> body) async {
     try {
       final res = await http

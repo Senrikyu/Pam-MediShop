@@ -24,7 +24,7 @@ class Product {
         description: j['description'] as String? ?? '',
         price: (j['price'] as num?)?.toDouble() ?? 0, // JSON: 120 приходит как int
         category: j['category'] as String? ?? '',
-        inStock: j['in_stock'] as bool? ?? true,
+        inStock: j['inStock'] as bool? ?? true,
       );
 
   /// Без id — идентичность даёт сервер.
@@ -33,7 +33,7 @@ class Product {
         'description': description,
         'price': price,
         'category': category,
-        'in_stock': inStock,
+        'inStock': inStock,
       };
 
   /// «Тот же товар, другая идентичность»: id выдаёт хранилище при create.
