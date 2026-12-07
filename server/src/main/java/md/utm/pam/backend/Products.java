@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -30,6 +31,11 @@ public class Products {
 	private static final Locale RU = Locale.forLanguageTag("ru");
 
 	private final Db db;
+
+	// Читать каталог может любой вошедший, менять — только админ (403).
+	private void requireAdmin(long userId) {
+		if (!Admin.isAdmin(db, userId)) throw Errors.forbidden();
+	}
 
 	Products(Db db) {
 		this.db = db;
@@ -91,7 +97,9 @@ public class Products {
 	/** POST /products {name, description, price, category, inStock} -> 201 */
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
-	public Map<String, Object> create(@RequestBody Map<String, Object> body) {
+	public Map<String, Object> create(@RequestAttribute("userId") long userId,
+			@RequestBody Map<String, Object> body) {
+		requireAdmin(userId);
 		var p = validate(body);
 		long id = insert(p.name(), p.description(), p.price(), p.category(), p.inStock());
 		return toJson(find(id));
@@ -99,8 +107,9 @@ public class Products {
 
 	/** PUT /products/{id} -> 200 | 404 */
 	@PutMapping("/{id}")
-	public Map<String, Object> update(@PathVariable long id,
-			@RequestBody Map<String, Object> body) {
+	public Map<String, Object> update(@RequestAttribute("userId") long userId,
+			@PathVariable long id, @RequestBody Map<String, Object> body) {
+		requireAdmin(userId);
 		find(id); // 404 раньше всего остального
 		var p = validate(body);
 		db.jdbc.update("UPDATE products SET name = ?, name_lc = ?, description = ?, "
@@ -113,7 +122,9 @@ public class Products {
 	/** DELETE /products/{id} -> 204 | 404 */
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
-	public void delete(@PathVariable long id) {
+	public void delete(@RequestAttribute("userId") long userId,
+			@PathVariable long id) {
+		requireAdmin(userId);
 		find(id);
 		db.jdbc.update("DELETE FROM products WHERE id = ?", id);
 	}

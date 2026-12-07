@@ -62,6 +62,11 @@ public class Errors {
 		return new ApiException(404, "NOT_FOUND", message);
 	}
 
+	/** MediShop: 403 — вошёл, но не админ. */
+	static ApiException forbidden() {
+		return new ApiException(403, "FORBIDDEN", "Admin role required");
+	}
+
 	static ApiException emailTaken() {
 		return new ApiException(409, "EMAIL_TAKEN",
 				"An account with this email already exists");
@@ -152,6 +157,7 @@ public class Errors {
 		return switch (status) {
 			case 400 -> "VALIDATION_ERROR";
 			case 401 -> "UNAUTHORIZED";
+			case 403 -> "FORBIDDEN";
 			case 404 -> "NOT_FOUND";
 			case 409 -> "EMAIL_TAKEN";
 			default -> "INTERNAL";

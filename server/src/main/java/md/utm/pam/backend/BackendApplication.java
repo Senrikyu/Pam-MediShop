@@ -56,7 +56,8 @@ public class BackendApplication implements WebMvcConfigurer {
 	public void addInterceptors(InterceptorRegistry registry) {
 		registry.addInterceptor(auth)
 				.addPathPatterns("/me", "/notes", "/notes/*", "/files",
-						"/products", "/products/*", "/orders", "/orders/*"); // MediShop
+						"/products", "/products/*", "/orders", "/orders/*", // MediShop
+						"/admin/**"); // MediShop: админ-панель
 	}
 
 	/**

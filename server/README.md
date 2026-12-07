@@ -25,6 +25,12 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 | `POST /orders` `{pharmacy, phone, itemsSummary, total, comment}` | новый заказ → 201; дату и статус «Принят» ставит сервер |
 | `GET/PUT/DELETE /orders/{id}` | только свой заказ; чужой отвечает 404 |
 
+| `GET /admin/orders?status=` | **админ**: все заказы всех клиентов, с именем и e-mail клиента |
+| `PUT /admin/orders/{id}/status` `{status}` | **админ**: смена статуса (Принят / Готов к выдаче / Выдан / Отменён) |
+| `GET /admin/stats` | **админ**: выручка, заказы по статусам, клиенты, товары |
+
+- Админ — пользователь `admin@medishop.md` (пароль `admin123`), создаётся сам при запуске. `GET /me` отдаёт `role: admin | user`.
+- Менять товары (`POST/PUT/DELETE /products`) может только админ, остальным — `403 FORBIDDEN`.
 - Товары общие для всех (таблица `products` без `user_id`), заказы — у каждого свои (`orders.user_id`).
 - При первом запуске каталог наполняется 26 товарами — больше одной страницы, чтобы была видна пагинация.
 - Поменял колонки — удали `app.db` (`CREATE TABLE IF NOT EXISTS` старую таблицу не меняет).

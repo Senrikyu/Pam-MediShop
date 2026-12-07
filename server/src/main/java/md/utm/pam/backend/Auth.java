@@ -102,8 +102,10 @@ public class Auth implements HandlerInterceptor {
 				"SELECT id, email, name FROM users WHERE id = ?", userId);
 		if (rows.isEmpty()) throw Errors.unauthorized();
 		var user = rows.get(0);
+		// MediShop: role — приложение по нему показывает админ-панель
 		return Map.of("id", user.get("id"), "email", user.get("email"),
-				"name", user.get("name"));
+				"name", user.get("name"),
+				"role", Admin.ADMIN_EMAIL.equals(user.get("email")) ? "admin" : "user");
 	}
 
 	// -----------------------------------------------------------------------
