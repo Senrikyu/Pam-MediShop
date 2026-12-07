@@ -26,7 +26,7 @@ class AuthApi {
   Future<void> logout() => tokens.clear();
 
   /// GET /me — кто вошёл (для профиля). Bearer-token из TokenStore.
-  Future<Result<({String name, String email})>> me() async {
+  Future<Result<({String name, String email, bool isAdmin})>> me() async {
     try {
       final res = await http.get(
         Uri.parse('$baseUrl/me'),
@@ -34,7 +34,11 @@ class AuthApi {
       ).timeout(_timeout);
       if (res.statusCode != 200) return Err(apiMessage(res));
       final data = jsonDecode(res.body) as Map<String, dynamic>;
-      return Ok((name: data['name'] as String, email: data['email'] as String));
+      return Ok((
+        name: data['name'] as String,
+        email: data['email'] as String,
+        isAdmin: data['role'] == 'admin', // L6: роль с сервера
+      ));
     } on SocketException {
       return const Err('Нет сети — повторите попытку');
     } on http.ClientException {

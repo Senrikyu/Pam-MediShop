@@ -12,6 +12,7 @@ class StatusBadge extends StatelessWidget {
     final (Color background, Color foreground) = switch (status) {
       'Принят' => (scheme.secondaryContainer, scheme.onSecondaryContainer),
       'Готов к выдаче' => (scheme.primary, scheme.onPrimary),
+      'Выдан' => (const Color(0xFFC8E6C9), const Color(0xFF1B5E20)),
       'Отменён' => (scheme.errorContainer, scheme.onErrorContainer),
       _ => (scheme.surfaceContainerHighest, scheme.onSurfaceVariant),
     };

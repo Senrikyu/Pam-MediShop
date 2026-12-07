@@ -20,7 +20,7 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   bool _notifications = true; // эфемерное состояние — setState
   // L5: имя и e-mail — с сервера (GET /me), а не зашитые в код
-  late final Future<Result<({String name, String email})>> _me;
+  late final Future<Result<({String name, String email, bool isAdmin})>> _me;
 
   @override
   void initState() {
@@ -118,6 +118,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                     ),
                   ),
+                  // L6: вход в админ-панель видит только админ (роль с сервера)
+                  if (result case Ok(:final value) when value.isAdmin) ...[
+                    const SizedBox(height: 8),
+                    Card(
+                      color: scheme.tertiaryContainer,
+                      child: ListTile(
+                        leading: Icon(Icons.admin_panel_settings,
+                            color: scheme.onTertiaryContainer),
+                        title: const Text('Админ-панель'),
+                        subtitle:
+                            const Text('Заказы, товары и статистика аптеки'),
+                        trailing: const Icon(Icons.chevron_right),
+                        // «зайду и вернусь» — push
+                        onTap: () => context.push('/profile/admin'),
+                      ),
+                    ),
+                  ],
                 ],
               );
             },

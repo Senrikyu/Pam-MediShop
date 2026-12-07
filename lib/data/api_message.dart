@@ -14,6 +14,7 @@ String apiMessage(http.Response res) {
       'UNAUTHORIZED' => 'Неверный email или пароль',
       'EMAIL_TAKEN' => 'Аккаунт с этим email уже существует',
       'NOT_FOUND' => 'Запись не существует',
+      'FORBIDDEN' => 'Нужны права администратора',
       _ => 'Ошибка сервера (${res.statusCode})',
     };
   } on FormatException {

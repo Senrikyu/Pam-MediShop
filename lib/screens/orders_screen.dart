@@ -62,7 +62,10 @@ class OrdersScreen extends StatelessWidget {
       body = const Center(child: Text('Заказов пока нет'));
     } else {
       final orders = model.orders; // 3) данные
-      body = ListView.separated(
+      // L6: потянуть вниз — обновить (видно, как админ меняет статус)
+      body = RefreshIndicator(
+        onRefresh: () => context.read<OrdersModel>().load(),
+        child: ListView.separated(
         padding: const EdgeInsets.all(16),
         itemCount: orders.length,
         separatorBuilder: (_, _) => const SizedBox(height: 8),
@@ -85,11 +88,21 @@ class OrdersScreen extends StatelessWidget {
             ),
           );
         },
+      ),
       );
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('История заказов')),
+      appBar: AppBar(
+        title: const Text('История заказов'),
+        actions: [
+          IconButton(
+            tooltip: 'Обновить',
+            onPressed: () => context.read<OrdersModel>().load(),
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
       body: body,
     );
   }

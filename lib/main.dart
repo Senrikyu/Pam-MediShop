@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'data/admin_api.dart';
 import 'data/api_config.dart';
 import 'data/auth_api.dart';
 import 'data/http_order_repository.dart';
 import 'data/http_product_repository.dart';
+import 'data/product_repository.dart';
 import 'data/token_store.dart';
 import 'models/cart_model.dart';
 import 'models/catalog_model.dart';
@@ -30,6 +32,9 @@ Future<void> main() async {
     MultiProvider(
       providers: [
         Provider<AuthApi>(create: (_) => AuthApi(apiBase, tokens)),
+        // L6: админ-панель — свой API и тот же репозиторий товаров (CRUD)
+        Provider<AdminApi>(create: (_) => AdminApi(apiBase, tokens)),
+        Provider<ProductRepository>.value(value: products),
         ChangeNotifierProvider(
           create: (_) => CatalogModel(products)..load(), // DI — как на L4
         ),

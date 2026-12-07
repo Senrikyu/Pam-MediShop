@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 
+import 'screens/admin_screen.dart';
 import 'screens/cart_screen.dart';
 import 'screens/catalog_screen.dart';
 import 'screens/checkout_screen.dart';
@@ -18,6 +19,7 @@ import 'widgets/app_shell.dart';
 ///   /cart/checkout         оформление заказа
 ///   /orders                история заказов
 ///   /profile               профиль
+///   /profile/admin         админ-панель (L6, только для админа)
 ///
 /// С L5 стартовый адрес решает token (вошёл → каталог, нет → вход), а token
 /// читается асинхронно — поэтому router создаёт main() через createRouter.
@@ -79,6 +81,13 @@ GoRouter createRouter({required String initialLocation}) => GoRouter(
             GoRoute(
               path: '/profile',
               builder: (context, state) => const ProfileScreen(),
+              routes: [
+                // L6: админ-панель — push из профиля
+                GoRoute(
+                  path: 'admin',
+                  builder: (context, state) => const AdminScreen(),
+                ),
+              ],
             ),
           ],
         ),
